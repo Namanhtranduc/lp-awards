@@ -14,8 +14,6 @@ function GOI(ham,doi){var c=window.AbortController?new AbortController():null,h=
 var SOM=GOI('batDau',[]);SOM.catch(function(){});
 </script>
 
-
-
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -112,6 +110,17 @@ h2{font-stretch:75%;font-size:24px;line-height:1.15;font-weight:700}
 .nut:focus-visible,.ds button:focus-visible{outline:3px solid var(--den);outline-offset:-6px}.ds button:focus-visible{outline-color:#fff}
 .nut.nhe{background:none;color:var(--vang);clip-path:none;padding:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .loi{background:#8f1d24;padding:12px 16px;border-radius:10px;margin-top:12px}.loi:empty{display:none}
+
+/* Hộp hỏi lại */
+.hop{position:fixed;inset:0;z-index:20;display:grid;place-items:end center;background:rgba(0,0,0,.72);animation:mo .15s var(--em)}
+.hop>div{position:relative;width:100%;max-width:480px;overflow:hidden;background:linear-gradient(#3a2a12,var(--den) 62%);border-top:4px solid var(--vang);padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.hop img{position:absolute;right:-26px;top:6px;width:208px;-webkit-mask:linear-gradient(#000 62%,transparent 96%);mask:linear-gradient(#000 62%,transparent 96%)}
+.hop p{position:relative;font-size:17px;line-height:1.35;color:var(--phu)}.hop .dau1{font-size:20px;font-weight:600;color:#fff;max-width:200px}
+.hop h2{position:relative;font-size:64px;font-stretch:58%;font-weight:900;line-height:1.05;text-transform:uppercase;margin:2px 0 12px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.hop h2+p{padding-right:150px;min-height:70px}
+.hop .nut{display:block;position:relative;width:100%;margin-top:16px}.hop .nut.nhe{margin-top:6px;font-size:18px;font-weight:700;font-stretch:88%}
+.nutkq{display:flex;flex-wrap:wrap;gap:0 20px}.nutkq .nut{min-height:46px;font-size:17px;font-stretch:88%;font-weight:700}
+@media (min-width:900px){.hop{place-items:center}}
 
 /* Xem lại phiếu */
 .xl{position:relative;isolation:isolate;overflow:clip;--a:#ffd23e}
@@ -268,19 +277,27 @@ function goi(ham){var a=[].slice.call(arguments,1);
 // Mã giữ phiếu tạo sẵn trên máy: nộp mà mất mạng giữa chừng thì bấm lại vẫn nhận ra đúng phiếu của mình
 var khoa={};function maMoi(){var b=crypto.getRandomValues(new Uint8Array(16)),h=[].map.call(b,function(x){return ('0'+x.toString(16)).slice(-2)}).join('');return h.replace(/^(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-')}
 function maCua(ten){var m=nho.doc('ma:'+ten)||nho.doc('cho:'+ten)||khoa[ten];if(!m){m=maMoi();nho.ghi('cho:'+ten,m)}return khoa[ten]=m}
-var LOI={DA_DONG:'Poll đã đóng, không nhận thêm phiếu',THIEU:'Danh sách giải vừa được cập nhật. Tải lại trang rồi vote lại nhé.',SAI_TEN:'Danh sách người chơi vừa được cập nhật. Tải lại trang rồi chọn lại tên nhé.',
+var LOI={DA_DONG:'Poll đã đóng, không nhận thay đổi nữa',THIEU:'Danh sách giải vừa được cập nhật. Tải lại trang rồi vote lại nhé.',SAI_TEN:'Danh sách người chơi vừa được cập nhật. Tải lại trang rồi chọn lại tên nhé.',
   MAY_KHAC:'Tên này đã vote từ máy khác. Nếu không phải bạn vote, nhắn Nam Anh để xóa phiếu đó.',KHONG_KHOP:'Chưa khớp với phiếu đã nộp, thử lại nhé',MANG:'Chưa kết nối được. Kiểm tra mạng rồi bấm lại, lựa chọn của bạn vẫn còn đây.'};
 function ve(html,giuCuon,mau){document.documentElement.style.setProperty('--nen',mau||'#17181b');the.innerHTML=html;vua();if(!giuCuon){scrollTo(0,0);var t=the.querySelector('h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}}
 // Máy này có đang giữ phiếu của tên đó không
 function laCuaToi(ten){return !!(nho.doc('ma:'+ten)||nho.doc('cho:'+ten)||khoa[ten])}
 function boMa(ten){nho.ghi('ma:'+ten,null);nho.ghi('cho:'+ten,null);delete khoa[ten]}
 var mang=null; // lựa chọn mang theo khi phải đổi sang tên khác
-function baoKhoa(ten){var e=the.querySelector('.loi');if(!e)return;e.innerHTML='<b>'+esc(ten)+' đã vote, tên này khóa rồi.</b> Chọn đúng tên của bạn nhé. Nếu có người vote nhầm tên bạn, nhắn Nam Anh.<button data-xem="'+esc(ten)+'">Mình là '+esc(ten)+', xem lại phiếu</button>';e.scrollIntoView({block:'center'})}
+function baoKhoa(ten){var e=the.querySelector('.loi');if(!e)return;e.innerHTML='<b>'+esc(ten)+' đã vote, tên này khóa rồi.</b> Chọn đúng tên của bạn nhé. Có người vote nhầm tên bạn thì nhờ họ bấm "Không phải tên mình" ở phiếu của họ, hoặc nhắn Nam Anh.<button data-xem="'+esc(ten)+'">Mình là '+esc(ten)+', xem lại phiếu</button>';e.scrollIntoView({block:'center'})}
+function bao(chu){var e=the.querySelector('.hoi1+.phu');if(e){e.textContent=chu;e.style.color='var(--vang)';e.style.fontWeight=700;vua()}}
 // Hỏi lại danh sách ngay lúc chọn tên: trang mở sẵn từ trước vẫn biết tên nào vừa bị khóa
 function kiemLai(ten){goi('batDau').then(function(d){if(!d.nguoi)return;D.daVote=d.daVote;if(toi===ten&&!ban&&!KQ&&!laCuaToi(ten)&&d.daVote.indexOf(ten)>=0){mang=chon.slice();manMo();baoKhoa(ten)}},function(){})}
 function oTen(ds,dang,phu,lop){return '<div class="luoi'+(lop||'')+'">'+ds.map(function(n){return '<button class="o'+(phu&&phu(n)?laCuaToi(n)?' cua':' roi khoa':'')+'" data-n="'+esc(n)+'"'+(dang===undefined?'':' aria-pressed="'+(n===dang)+'"')+'>'+mt(n)+'<span>'+esc(n)+'</span>'+(phu?phu(n):'')+'</button>'}).join('')+'</div>'}
 function loi(m){var e=the.querySelector('.loi');if(e){e.textContent=LOI[m]||LOI.MANG;e.scrollIntoView({block:'center'})}}
 function dungHen(){clearInterval(hen);hen=0}
+// Hộp hỏi lại: đồng ý thì gọi co(), còn lại thì gọi khong()
+function hoiLai(dau1,ten,noi,dongY,thoi,co,khong){var h=document.createElement('div'),truoc=document.activeElement;h.className='hop';h.setAttribute('role','dialog');h.setAttribute('aria-modal','true');h.setAttribute('aria-label',dau1+' '+ten);
+  h.innerHTML='<div>'+nv(ten)+'<p class="dau1">'+esc(dau1)+'</p><h2 class="vangkim">'+esc(ten)+'</h2><p>'+esc(noi)+'</p><button class="nut" data-r="1">'+esc(dongY)+'</button><button class="nut nhe" data-r="0">'+esc(thoi)+'</button></div>';
+  function dong(){h.remove();removeEventListener('keydown',phim);if(truoc&&truoc.isConnected)truoc.focus({preventScroll:true})}
+  function phim(e){if(e.key==='Escape')dong();if(e.key==='Tab'){var b=h.querySelectorAll('button');e.preventDefault();b[document.activeElement===b[0]?1:0].focus()}}
+  h.onclick=function(e){var b=e.target.closest('button');if(b){dong();if(b.dataset.r==='1')co();else if(khong)khong()}else if(e.target===h)dong()};
+  addEventListener('keydown',phim);document.body.append(h);h.querySelector('button').focus({preventScroll:true})}
 function chonO(khung,b){khung.querySelectorAll('.o').forEach(function(o){o.setAttribute('aria-pressed',o===b)})}
 
 function manMo(){dungHen();toi='';
@@ -294,7 +311,7 @@ function manMo(){dungHen();toi='';
     var b=e.target.closest('[data-n]');if(!b||ban)return;
     if(D.daVote.indexOf(b.dataset.n)>=0&&!laCuaToi(b.dataset.n))return baoKhoa(b.dataset.n);
     toi=b.dataset.n;KQ=null;if(D.daVote.indexOf(toi)>=0)return xem(nho.doc('ma:'+toi)||nho.doc('cho:'+toi)||khoa[toi]);
-    kiemLai(toi);var n=nho.doc('nhap:'+toi)||mang||[];mang=null;chon=D.giai.map(function(g,i){return D.ungVien.indexOf(n[i])>=0?n[i]:''});duyet=false;buoc=chon.indexOf('');if(buoc<0){buoc=0;manDuyet()}else manGiai()}}
+    kiemLai(toi);var n=mang||nho.doc('nhap:'+toi)||[];mang=null;chon=D.giai.map(function(g,i){return D.ungVien.indexOf(n[i])>=0?n[i]:''});duyet=false;buoc=chon.indexOf('');if(buoc<0){buoc=0;manDuyet()}else manGiai()}}
 
 function manGiai(){dungHen();var g=D.giai[buoc],k=kieu_(buoc);
   ve('<div class="man vao'+(k.vang?' giua':'')+(k.lua?' lua':'')+(k.sau?' sau':'')+'" style="--a:'+k.a+';--d:'+k.d+(k.o?';--t:'+k.o:'')+'"><div class="nen"><img class="bg" src="'+ANH[k.n]+'" alt="" style="object-position:'+k.vt+(k.mo?';opacity:'+k.mo:'')+(k.bl?';--bl:'+k.bl+'px;--bs:.7':'')+'"><div class="mau"'+(k.lua?' style="opacity:0"':'')+'></div></div>'+hoa(buoc)+tan(buoc+5)+'<div class="canh">'+
@@ -315,11 +332,14 @@ function manDuyet(){dungHen();duyet=true;
   '</ol><p class="loi" role="alert"></p><div class="dinh"><button class="nut" data-a="nop"'+(chon.indexOf('')<0?'':' disabled')+'>Nộp phiếu</button></div></div></div>');
   the.onclick=function(e){var b=e.target.closest('button');if(!b||ban)return;
     if(b.dataset.i){buoc=+b.dataset.i;return manGiai()}
+    if(laCuaToi(toi))return nop();
+    return hoiLai('Nộp phiếu với tên',toi,'Nộp xong là tên này khóa với mọi máy khác.','Đúng, mình là '+toi,'Không phải, đổi tên',nop,function(){mang=chon.slice();nho.ghi('nhap:'+toi,null);manMo();bao('Chọn lại tên của bạn. '+D.giai.length+' lựa chọn vừa rồi vẫn còn.')});
+    function nop(){
     ban=true;b.disabled=true;b.textContent='Đang nộp';
     var xong=function(){ban=false;b.disabled=false;b.textContent='Nộp phiếu'};
     goi('nopPhieu',toi,chon,maCua(toi)).then(function(r){xong();if(r.loi==='MAY_KHAC'){boMa(toi);if(D.daVote.indexOf(toi)<0)D.daVote.push(toi);mang=chon.slice();var cu=toi;manMo();return baoKhoa(cu)}if(r.loi)return loi(r.loi);
       nho.ghi('ma:'+toi,r.ma);nho.ghi('cho:'+toi,null);nho.ghi('nhap:'+toi,null);KQ=r.ketQua;if(D.daVote.indexOf(toi)<0)D.daVote.push(toi);manKQ()},
-      function(){xong();loi('MANG')})}}
+      function(){xong();loi('MANG')})}}}
 
 function manMoLai(sai){dungHen();var hai=[0,D.giai.length-1],tl=[],c=0;hoi(sai);
   function hoi(l){var i=hai[c];
@@ -354,14 +374,20 @@ function manKQ(giu){
     return '<section class="ngv"><button class="ten" data-m="'+esc(p.nguoi)+'" aria-expanded="'+mo+'">'+nv(p.nguoi)+'<span><b>'+esc(p.nguoi)+'</b><small>'+(tu?'Tự chọn mình '+tu+'/'+D.giai.length+' giải':D.ungVien.indexOf(p.nguoi)<0?'Chỉ vote, không nhận giải':'Không tự chọn mình')+'</small></span>'+ic('phai',24)+'</button>'+(mo?'<div class="dongs">'+
       p.chon.map(function(n,i){var k=kieu_(i);return '<div class="dong'+(k.vang?' cuoi':'')+'" style="--m:'+(k.mr||k.m)+';--d:'+k.d+';--a:'+k.a+'">'+anh('th_'+(k.bieu||k.v[0]),'v')+'<span><span class="g">'+esc(D.giai[i].ten)+'</span><b>'+esc(n)+'</b></span>'+mt(n).replace('<img','<img class="n"')+'</div>'}).join('')+'</div>':'')+'</section>'}).join('');
   ve('<header class="dau">'+anh('nen-dau','bg')+'<div class="mau"></div>'+den()+'<div class="dan"><div class="doi">'+dan()+'</div></div><div class="cot">'+anh('cup','cup')+tua('Phiếu cả nhóm','cả nhóm','vangkim')+'<p class="phu"><b>'+da.length+'/'+D.nguoi.length+' đã vote</b>. '+(KQ.mo?(cho.length?'Còn chờ '+cho.map(esc).join(', '):'Đủ cả nhóm rồi'):'Poll đã đóng. Đây là dự đoán của cả nhóm, kết quả thật có ở đêm YEP.')+'</p>'+
-  (KQ.suaDuoc?'<button class="nut nhe" data-a="sua" style="min-height:46px;font-size:17px;font-stretch:100%;font-weight:700">Sửa phiếu của mình</button>':'')+
+  (KQ.suaDuoc?'<p class="phu" style="margin-top:8px">Bạn vote với tên <b>'+esc(toi)+'</b></p><div class="nutkq"><button class="nut nhe" data-a="sua">Sửa phiếu của mình</button><button class="nut nhe" data-a="tra">Không phải tên mình</button></div><p class="loi" role="alert"></p>':'')+
   '</div></header><div class="ghim"><div class="tab"><button data-t="giai" aria-pressed="'+(xemTheo==='giai')+'">Theo giải</button><button data-t="nguoi" aria-pressed="'+(xemTheo==='nguoi')+'">Theo người vote</button></div></div>'+(xemTheo==='giai'?t:'<div class="kqs">'+t+'</div>'),giu);
   the.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.t){xemTheo=b.dataset.t;if(!moNguoi)moNguoi=toi||(KQ.phieu[0]||{}).nguoi;manKQ(true);var y=the.querySelector('.dau').offsetHeight;if(scrollY>y)scrollTo(0,y);return}
     if(b.dataset.k)return the.querySelectorAll('.kq')[b.dataset.k].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
     if(b.dataset.m){moNguoi=moNguoi===b.dataset.m?'-':b.dataset.m;return manKQ(true)}
-    chon=KQ.phieu.filter(function(x){return x.nguoi===toi})[0].chon.slice();manDuyet()};
+    if(ban)return;chon=KQ.phieu.filter(function(x){return x.nguoi===toi})[0].chon.slice();
+    if(b.dataset.a!=='tra')return manDuyet();
+    hoiLai('Trả lại tên',toi,'Phiếu này được gỡ, tên mở khóa. Lựa chọn của bạn vẫn còn để nộp với tên đúng.','Trả lại tên '+toi,'Thôi, giữ nguyên',function(){
+      ban=true;b.textContent='Đang trả lại tên';var cu=toi,giu=chon.slice();
+      goi('traTen',cu,maCua(cu)).then(function(r){ban=false;if(r.loi==='DA_DONG'){b.textContent='Không phải tên mình';return loi(r.loi)}
+        boMa(cu);nho.ghi('nhap:'+cu,null);D.daVote=r.daVote||D.daVote;mang=giu;KQ=null;manMo();bao('Đã trả lại tên '+cu+'. Chọn tên đúng của bạn, lựa chọn vẫn còn.')},
+        function(){ban=false;b.textContent='Không phải tên mình';loi('MANG')})})};
   if(!hen)hen=setInterval(capNhat,20000)}
-function capNhat(){if(document.hidden)return;goi('xemPhieu',toi,nho.doc('ma:'+toi)||'').then(function(r){if(!hen||r.loi)return;if(JSON.stringify(r.ketQua)!==JSON.stringify(KQ)){KQ=r.ketQua;manKQ(true)}},function(){})}
+function capNhat(){if(document.hidden||ban||document.querySelector('.hop'))return;goi('xemPhieu',toi,nho.doc('ma:'+toi)||'').then(function(r){if(!hen||r.loi||ban||document.querySelector('.hop'))return;if(JSON.stringify(r.ketQua)!==JSON.stringify(KQ)){KQ=r.ketQua;manKQ(true)}},function(){})}
 
 function hong(){ve('<div class="cho"><h1>Chưa mở được poll</h1><p class="phu">Kiểm tra mạng rồi thử lại</p><button class="nut">Thử lại</button></div>');the.onclick=function(e){if(e.target.closest('button'))mo()}}
 function mo(){goi('batDau').then(function(d){D=d;manMo()},hong)}
