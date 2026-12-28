@@ -332,7 +332,7 @@ function manDuyet(){dungHen();duyet=true;
   '</ol><p class="loi" role="alert"></p><div class="dinh"><button class="nut" data-a="nop"'+(chon.indexOf('')<0?'':' disabled')+'>Nộp phiếu</button></div></div></div>');
   the.onclick=function(e){var b=e.target.closest('button');if(!b||ban)return;
     if(b.dataset.i){buoc=+b.dataset.i;return manGiai()}
-    if(laCuaToi(toi))return nop();
+    if(laCuaToi(toi)&&D.daVote.indexOf(toi)>=0)return nop(); // đang sửa phiếu có thật của mình thì không hỏi
     return hoiLai('Nộp phiếu với tên',toi,'Nộp xong là tên này khóa với mọi máy khác.','Đúng, mình là '+toi,'Không phải, đổi tên',nop,function(){mang=chon.slice();nho.ghi('nhap:'+toi,null);manMo();bao('Chọn lại tên của bạn. '+D.giai.length+' lựa chọn vừa rồi vẫn còn.')});
     function nop(){
     ban=true;b.disabled=true;b.textContent='Đang nộp';
