@@ -77,8 +77,9 @@ h2{font-stretch:75%;font-size:24px;line-height:1.15;font-weight:700}
 .o{position:relative;height:58px;padding:0 6px 0 88px;isolation:isolate;display:flex;flex-direction:column;justify-content:center;font-size:20px;font-stretch:72%;line-height:1.1;font-weight:700;white-space:nowrap;transition:background-color .15s var(--em),color .15s var(--em),transform .12s var(--em)}
 .o::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--a),var(--a)) 0 0/4px 100% no-repeat,linear-gradient(90deg,color-mix(in srgb,var(--t,var(--a)) 72%,var(--nen)),color-mix(in srgb,var(--t,var(--a)) 26%,var(--nen)) 54%,color-mix(in srgb,var(--t,var(--a)) 14%,var(--nen)));clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transition:background-color .15s var(--em)}
 .o img{position:absolute;left:3px;bottom:0;width:84px;height:67px;object-fit:cover;pointer-events:none;-webkit-mask:linear-gradient(90deg,#000 76%,transparent);mask:linear-gradient(90deg,#000 76%,transparent);filter:drop-shadow(1px 1px 2px rgba(0,0,0,.45))}
-.o.roi{--a:transparent}.o.roi img{filter:brightness(.62) saturate(.8)}.o.roi>span{color:rgba(255,255,255,.82)}
-.o.khoa{cursor:default}.o.khoa:active{transform:none}.o.cua::before{box-shadow:inset 0 0 0 2px var(--vang)}.o.cua small{color:var(--vang)}
+/* Đã vote: tối và mờ hẳn, như nút không bấm được */
+.o.roi{--a:transparent}.o.roi::before{background:#151413}.o.roi img{filter:grayscale(1) brightness(.42)}.o.roi>span{color:rgba(255,255,255,.5)}.o.roi small{color:rgba(255,255,255,.5)}
+.o.khoa{cursor:default}.o.khoa:active{transform:none}
 .loi b{font-weight:700}.loi button{display:block;min-height:44px;margin-top:4px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .o small{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--phu);margin-top:2px}
 .o:active{transform:scale(.98)}
@@ -288,7 +289,7 @@ function baoKhoa(ten){var e=the.querySelector('.loi');if(!e)return;e.innerHTML='
 function bao(chu){var e=the.querySelector('.hoi1+.phu');if(e){e.textContent=chu;e.style.color='var(--vang)';e.style.fontWeight=700;vua()}}
 // Hỏi lại danh sách ngay lúc chọn tên: trang mở sẵn từ trước vẫn biết tên nào vừa bị khóa
 function kiemLai(ten){goi('batDau').then(function(d){if(!d.nguoi)return;D.daVote=d.daVote;if(toi===ten&&!ban&&!KQ&&!laCuaToi(ten)&&d.daVote.indexOf(ten)>=0){mang=chon.slice();manMo();baoKhoa(ten)}},function(){})}
-function oTen(ds,dang,phu,lop){return '<div class="luoi'+(lop||'')+'">'+ds.map(function(n){return '<button class="o'+(phu&&phu(n)?laCuaToi(n)?' cua':' roi khoa':'')+'" data-n="'+esc(n)+'"'+(dang===undefined?'':' aria-pressed="'+(n===dang)+'"')+'>'+mt(n)+'<span>'+esc(n)+'</span>'+(phu?phu(n):'')+'</button>'}).join('')+'</div>'}
+function oTen(ds,dang,phu,lop){return '<div class="luoi'+(lop||'')+'">'+ds.map(function(n){return '<button class="o'+(phu&&phu(n)?' roi khoa':'')+'" data-n="'+esc(n)+'"'+(dang===undefined?'':' aria-pressed="'+(n===dang)+'"')+'>'+mt(n)+'<span>'+esc(n)+'</span>'+(phu?phu(n):'')+'</button>'}).join('')+'</div>'}
 function loi(m){var e=the.querySelector('.loi');if(e){e.textContent=LOI[m]||LOI.MANG;e.scrollIntoView({block:'center'})}}
 function dungHen(){clearInterval(hen);hen=0}
 // Hộp hỏi lại: đồng ý thì gọi co(), còn lại thì gọi khong()
@@ -302,7 +303,7 @@ function chonO(khung,b){khung.querySelectorAll('.o').forEach(function(o){o.setAt
 
 function manMo(){dungHen();toi='';
   if(!D.mo)return xem('');
-  var chi=D.nguoi.filter(function(n){return D.ungVien.indexOf(n)<0}),dau=function(n){return D.daVote.indexOf(n)>=0?laCuaToi(n)?'<small>'+ic('tick',14)+'Của bạn</small>':'<small>'+ic('khoa',13)+'Đã vote</small>':''};
+  var chi=D.nguoi.filter(function(n){return D.ungVien.indexOf(n)<0}),dau=function(n){return D.daVote.indexOf(n)>=0?'<small>'+ic('khoa',13)+'Đã vote</small>':''};
   var nam=(D.tieuDe.match(/\s*\d{4}$/)||[''])[0];
   ve('<div class="man dau-tien"><div class="nen">'+anh('nen-dau','bg')+'<div class="mau"></div></div>'+tan(3)+'<div class="canh"><div class="doi">'+dan()+'</div></div>'+
   '<div class="noi">'+tua(D.tieuDe,D.tieuDe.slice(0,D.tieuDe.length-nam.length),'vangkim')+'<p class="hoi1 hai-dau"><span>Bạn là ai?</span><small>'+D.daVote.length+'/'+D.nguoi.length+' đã vote</small></p><p class="phu">Chọn tên mình để bắt đầu đoán '+D.giai.length+' giải</p>'+
